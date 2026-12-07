@@ -1,0 +1,194 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>WiFiWatch</title>
+<style>
+:root{--bg:#0e1a1f;--panel:#14252b;--line:#25393f;--ink:#e6efe9;--dim:#8fa5a3;--on:#5be3a0;--off:#4a5d5f;--bad:#ff6b57;--acc:#f2c14e;--blue:#6cb8ff}
+@media(prefers-color-scheme:light){:root{--bg:#f3f6f2;--panel:#fff;--line:#d5dfd8;--ink:#14252b;--dim:#5d706f;--on:#17995e;--off:#aab8b5;--bad:#d8402d;--acc:#9a6b00;--blue:#1f6fb8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{padding:28px 24px 8px;max-width:1360px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{margin:0;font:700 34px/1 Georgia,"Times New Roman",serif;letter-spacing:-.5px}
+.sub{color:var(--dim);font-size:13px;margin-top:6px}
+main{max-width:1360px;margin:auto;padding:12px 24px 48px;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px}
+@media(max-width:1400px){th:nth-child(5),td:nth-child(5),th:nth-child(6),td:nth-child(6){display:none}}td:nth-child(2){white-space:normal;min-width:230px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}@media(max-width:640px){.tiles{grid-template-columns:1fr 1fr}}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.tile b{display:block;font:700 24px/1.2 Georgia,serif}.tile span{color:var(--dim);font-size:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:14px}.ph{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-bottom:6px}.ph b{color:var(--ink)}#bw svg{width:100%;height:110px;display:block}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--dim)}button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg)}button.blk{color:var(--bad)}select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}textarea{width:100%;resize:vertical}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+th{font-weight:600;color:var(--dim);font-size:13px}tr:last-child td{border-bottom:0}
+tr.blocked td{opacity:.6}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--off);margin-right:8px}
+.dot.on{background:var(--on);box-shadow:0 0 0 4px color-mix(in srgb,var(--on) 22%,transparent)}
+.mac{font-family:Consolas,Menlo,monospace;font-size:12px;color:var(--dim)}.name{cursor:pointer;border-bottom:1px dashed var(--dim)}
+.acts{display:flex;gap:6px}.tr{font-size:13px;font-variant-numeric:tabular-nums}.tr small{display:block;color:var(--dim);font-size:12px}
+.tr i{display:block;height:3px;border-radius:2px;background:var(--blue);margin-top:3px;max-width:100%;opacity:.8}
+aside h2{font:600 16px Georgia,serif;margin:0 0 10px}.ev{max-height:560px;overflow:auto;border-left:2px solid var(--line);padding-left:14px}
+.ev div{margin-bottom:12px;font-size:14px}.ev small{display:block;color:var(--dim)}
+.ev .new b,.ev .block b{color:var(--bad)}.ev .join b{color:var(--on)}.empty{padding:28px;color:var(--dim)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;display:none;max-width:90vw;z-index:9}
+.chip{padding:2px 8px;font-size:12px;border-radius:99px}.pill{white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--dim)}
+.pill.warn{color:var(--bad);border-color:var(--bad)}.pill.ok{color:var(--on);border-color:var(--on)}.pill.lim{color:var(--blue);border-color:var(--blue)}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:20px;width:min(460px,94vw);max-height:92vh;overflow:auto}
+dialog::backdrop{background:#0008}#sdlg{width:min(740px,94vw)}dialog h2{margin:0 0 4px;font:700 20px Georgia,serif}dialog h3{margin:16px 0 6px;font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+#dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}#dl label,.row label{display:flex;gap:8px;align-items:center;cursor:pointer}
+#dl label{border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%}
+input[type=number]{width:90px}
+</style></head><body>
+<header><div><h1>WiFiWatch</h1><div class="sub" id="meta">Scanning your network…</div></div>
+<div class="row"><span class="pill" id="mode"></span><span class="pill" id="seats" style="display:none"></span><button id="chk" style="display:none">Check my setup</button><button id="capb">Hotspot limit</button><button id="segb">Segments</button><button id="strict">Registration required: …</button></div></header>
+<main><section>
+<div class="tiles"><div class="tile"><b id="t1">–</b><span>online now</span></div><div class="tile"><b id="t2">–</b><span>download (all devices)</span></div>
+<div class="tile"><b id="t3">–</b><span>upload (all devices)</span></div><div class="tile"><b id="t4">–</b><span>unregistered</span></div></div>
+<div class="panel"><div class="ph"><span><b>Bandwidth</b> <span id="bwt"></span></span><span id="bwl"></span></div><div id="bw"></div></div>
+<div class="bar"><button data-f="all" class="on">All</button><button data-f="online">Online</button><button data-f="blocked">Blocked</button>
+<button data-f="unreg">Unregistered</button><select id="segf" aria-label="Segment"><option value="">All segments</option></select><span style="flex:1"></span><button id="scan">Scan now</button></div>
+<div class="tw"><table><thead><tr><th>Status</th><th>Device</th><th>IP</th><th>Traffic now</th><th>First seen</th><th>Last seen</th><th></th></tr></thead>
+<tbody id="rows"></tbody></table></div></section>
+<aside><h2>Activity</h2><div class="ev" id="ev"></div></aside></main>
+<dialog id="dlg"><h2>Manage device</h2><div class="sub" id="dn"></div>
+<h3>Registration</h3><div class="row"><label><input type="checkbox" id="reg"> Registered device</label><input type="text" id="own" maxlength="30" placeholder="Owner (e.g. Dina)" style="flex:1;min-width:140px"></div>
+<h3>Speed limit (0 = no limit)</h3><div class="row"><label>Download <input type="number" id="ld" min="0" max="1000" step="0.5"> Mbps</label><label>Upload <input type="number" id="lu" min="0" max="1000" step="0.5"> Mbps</label></div>
+<h3>Hotspot seat</h3><label class="row"><input type="checkbox" id="vip"> Reserve a seat for this device (it always gets in)</label>
+<h3>Daily data limit (GB, 0 = none)</h3><div class="row"><input type="number" id="qg" min="0" max="1000" step="0.5"><span class="sub" style="margin:0">Download + upload. Cut off until midnight when reached.</span></div>
+<h3>Segment</h3><select id="sg" style="width:100%"></select>
+<h3>Content moderation</h3><select id="cf" style="width:100%"><option value="inherit">Use the segment's setting</option><option value="off">No filtering</option><option value="malware">Block malware</option><option value="family">Block malware + adult content</option></select>
+<textarea id="cs" rows="2" placeholder="Also block these sites (comma separated): example.com, other.net" style="margin-top:8px"></textarea>
+<div class="sub" style="margin-top:6px">Seen on this device (click one to block it):</div><div id="ns" class="row" style="gap:6px;margin-top:4px"></div>
+<h3>Apps</h3><div style="display:grid;gap:6px"><label class="row"><input type="radio" name="md" value="block"> Block the ticked apps</label><label class="row"><input type="radio" name="md" value="allow"> Allow ONLY the ticked apps (block everything else)</label></div>
+<div id="dl"></div><div class="sub" id="an" style="min-height:0"></div><div class="sub" id="dm" style="min-height:20px"></div>
+<div class="bar" style="margin:12px 0 0"><button id="ds" class="on">Save</button><button id="dc">Cancel</button></div></dialog>
+<dialog id="kdlg"><h2>Check my setup</h2><div class="sub">Tests whether the Windows engine really sees your hotspot traffic and whether your rules stop anything.</div>
+<div id="kout" style="margin:14px 0;line-height:1.6"></div><div class="bar" style="margin:0"><button id="kgo" class="on">Run the check</button><button id="kno">Close</button></div></dialog>
+<dialog id="cdlg"><h2>Hotspot limit</h2><div class="sub">Choose how many people can use the hotspot and how its speed is shared between them.</div>
+<h3>Maximum devices (0 = no limit)</h3><input type="number" id="cm" min="0" max="250" step="1">
+<h3>Total speed to share (Mbps, 0 = no cap)</h3><div class="row"><label>Download <input type="number" id="cdn" min="0" max="1000" step="1"> Mbps</label><label>Upload <input type="number" id="cup" min="0" max="1000" step="1"> Mbps</label></div>
+<div class="sub" id="cpv" style="margin-top:12px;line-height:1.7"></div>
+<div class="sub" style="margin-top:10px">Extra devices can still join the WiFi but get no internet. For a hard limit, also set "Maximum Clients" in your router's WiFi settings.</div>
+<div class="bar" style="margin:12px 0 0"><button id="cok" class="on">Save</button><button id="cno">Cancel</button></div></dialog>
+<dialog id="sdlg"><h2>Segments</h2><div class="sub">Groups of devices with their own rules. Put a device in a segment from its Manage window. The two numbers are a speed limit for each device in the segment (Mbps download, upload; 0 = none).</div>
+<div style="margin-top:14px" id="srows"></div><div class="bar" style="margin:12px 0 0"><button id="sadd">+ New segment</button><span style="flex:1"></span><button id="ss" class="on">Save</button><button id="sc">Cancel</button></div></dialog><div id="toast"></div>
+<script>
+const dlg=document.getElementById('dlg');let state={devices:[],events:[]},filter="all";
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ago=t=>{const s=Math.max(0,Date.now()/1000-t);if(s<60)return"just now";if(s<3600)return Math.floor(s/60)+" min ago";if(s<86400)return Math.floor(s/3600)+" h ago";return new Date(t*1000).toLocaleDateString()};
+const when=t=>new Date(t*1000).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+const rate=b=>b==null?"–":b>=1e6?(b/1e6).toFixed(1)+" Mb/s":b>=1e3?Math.round(b/1e3)+" kb/s":Math.round(b)+" b/s";
+const size=b=>b>=1e9?(b/1e9).toFixed(2)+" GB":b>=1e6?(b/1e6).toFixed(1)+" MB":Math.round(b/1e3)+" kB";
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.x);toast.x=setTimeout(()=>t.style.display="none",9000)}
+async function post(p,b){const r=await fetch(p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});return r.json()}
+const engineMsg=e=>`Engine ${e.alive?"running":"NOT running"}${e.err?" ("+e.err+")":""}. Seen from your devices: ${e.up} sent, ${e.down} received (other traffic: ${e.other}). Packets stopped: ${e.dropped}.`+(e.alive&&e.up+e.down==0?" Nothing seen yet: use the phone on the hotspot, then click again.":"")+(e.alive&&e.up>20&&e.down==0?" Downloads are not visible to the engine, so blocks and limits may only work one way.":"");
+const exempt=x=>x.self||x.system;
+let CHECK_MS=10000;const eng=()=>window.__eng||state.engine;
+const baseDom=n=>{const p=n.split("."),two=p.slice(-2).join(".");return["co.id","com.sg","co.uk","com.au","co.jp","com.my","or.id","web.id"].includes(two)?p.slice(-3).join("."):two};
+async function loadNames(mac){const box=$("#ns");box.innerHTML="";try{const j=await (await fetch("/api/names?mac="+encodeURIComponent(mac))).json();
+ box.innerHTML=j.seen.length?j.seen.slice(0,40).map(([n,c])=>`<button class="chip" data-n="${esc(n)}" title="Block ${esc(baseDom(n))}">${esc(n)} <small>×${c}</small></button>`).join(""):'<span class="sub" style="margin:0">Nothing yet. Use the phone, then open this window again.</span>'}catch(e){}}
+const NOTES={Google:"Google blocks Search, Gmail, Maps, Drive and Google's services. YouTube video has its own switch. Phone WiFi checks stay allowed.",Instagram:"Instagram pictures come from Facebook's servers, so Facebook pictures stop too.",Roblox:"Roblox game servers are blocked by address range as well.",WhatsApp:"WhatsApp is blocked by server address, so Facebook and Instagram stop on this device too.",Telegram:"Telegram is blocked by its server address ranges."};
+async function runCheck(){
+ const e0=eng();if(!e0){$("#kout").innerHTML="❌ This is not running in Windows engine mode. Close this and read the red pill at the top.";return}
+ const ruled=d=>!!(d.blocked||d.held||d.over||d.full||(d.apps&&d.apps.length)||(d.sites&&d.sites.length));
+ const b0=state.devices.map(d=>({ip:d.ip,dropped:d.dropped||0}));
+ $("#kout").innerHTML=`<p>Measuring for ${Math.round(CHECK_MS/1000)} seconds. <b>Use your phone on the hotspot now</b>: play a video and open WhatsApp. Turn OFF mobile data on the phone first.</p>`;
+ $("#kgo").disabled=true;await new Promise(r=>setTimeout(r,CHECK_MS));$("#kgo").disabled=false;
+ const e1=eng(),L=[],ok=t=>L.push(`<li>✅ ${t}</li>`),bad=t=>L.push(`<li>❌ ${t}</li>`),warn=t=>L.push(`<li>⚠️ ${t}</li>`);
+ const up=e1.up-e0.up,down=e1.down-e0.down,other=e1.other-e0.other,v6=(e1.v6||0)-(e0.v6||0);
+ if(!e1.alive)bad(`The engine is not running${e1.err?": "+esc(e1.err):""}. Look at the PowerShell window for errors.`);
+ else if(up+down==0)bad(`The engine saw NO traffic from your devices. Either the phone was not using the hotspot (turn off mobile data and try again), or Windows is not handing hotspot traffic to the engine, and then blocking cannot work on this PC.${other>0?` (It saw ${other} packets it could not match to a device.)`:""}`);
+ else{ok(`The engine sees your hotspot traffic: ${up} packets sent, ${down} received.`);
+  if(down==0)warn("It sees uploads but no downloads, so blocks and limits may only work one way.");
+  if(other>5*(up+down))warn("Most traffic could not be matched to a device, so rules may miss it.");
+  if(e1.dns_alive)ok(`DNS blocking is active (${(e1.dns||0)-(e0.dns||0)} lookups seen during the test).`);else warn("DNS blocking is not active. Name and address blocking still work.");
+  if((e1.dns||0)-(e0.dns||0)==0&&e1.dns_alive)warn("The phone made no DNS lookups through this PC, so it may use its own DNS (Private DNS). Name and address blocking still cover it.");
+  if(e1.errors>0)warn(`The engine hit ${e1.errors} internal errors. Last one: ${esc(e1.last_err)}`);
+  if(v6>0)warn(`${v6} IPv6 packets were seen. While a rule exists they are dropped so apps fall back to IPv4.`);
+  const ruledNow=state.devices.filter(ruled);
+  if(!ruledNow.length)warn("No device has a rule yet. Block a device or an app first, then run the check again.");
+  ruledNow.forEach(d=>{const b=b0.find(x=>x.ip==d.ip),n=(d.dropped||0)-(b?b.dropped:0),nm=esc(d.name||d.host||d.ip);
+   n>0?ok(`The rule on ${nm} works: it stopped ${n} packets during the test.`):warn(`The rule on ${nm} stopped nothing during the test. If that app still works on the phone, it is using a server my list does not know, or the phone is using mobile data.`)})}
+ $("#kout").innerHTML="<ul style='padding-left:18px;margin:0'>"+L.join("")+"</ul>"}
+const LAN={all:"Whole network",segment:"Own segment only",none:"Internet only"},FIL={off:"No filtering",malware:"Block malware",family:"Malware + adult"};
+const opts=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${k==v?"selected":""}>${l}</option>`).join("");
+const segRow=(n,v,nw)=>`<div class="row seg" style="margin-bottom:8px"><input type="text" class="sn" value="${esc(n)}" maxlength="20" ${nw?"":"readonly"} placeholder="Name" style="width:110px"><select class="sl" title="Who it can reach">${opts(LAN,v.lan)}</select><select class="sf" title="Content filter">${opts(FIL,v.filter)}</select><input type="number" class="sd" min="0" max="1000" step="0.5" value="${v.down||0}" title="Download limit per device, Mbps (0 = none)" style="width:64px"><input type="number" class="su" min="0" max="1000" step="0.5" value="${v.up||0}" title="Upload limit per device, Mbps (0 = none)" style="width:64px">${n=="Trusted"?"":'<button class="sx" title="Delete">×</button>'}</div>`;
+const segPills=x=>(x.full?' <span class="pill warn">no seat: hotspot full</span>':"")+(x.vip?' <span class="pill ok">reserved seat</span>':"")+(x.over?' <span class="pill warn">daily limit reached</span>':"")+(x.segment&&x.segment!="Trusted"?` <span class="pill lim">${esc(x.segment)}</span>`:"")+(x.filter_eff&&x.filter_eff!="off"?` <span class="pill ok">filter: ${x.filter_eff=="family"?"malware + adult":"malware"}</span>`:"")+(x.sites&&x.sites.length?` <span class="pill warn">${x.sites.length} site${x.sites.length>1?"s":""} blocked</span>`:"");
+function syncSeg(){const sel=$("#segf"),cur=sel.value,names=Object.keys(state.segments||{});sel.innerHTML='<option value="">All segments</option>'+names.map(n=>`<option ${n==cur?"selected":""}>${esc(n)}</option>`).join("")}
+function chart(){const hs=state.hist||[],box=$("#bw");
+ if(hs.length<2){box.innerHTML='<div class="empty" style="padding:16px 0">Collecting bandwidth data… (gateway or --router mode)</div>';$("#bwt").textContent="";$("#bwl").textContent="";return}
+ const t0=hs[0][0],t1=hs[hs.length-1][0],mx=Math.max(1e3,...hs.map(p=>Math.max(p[1],p[2]))),X=t=>(600*(t-t0)/Math.max(1,t1-t0)).toFixed(1),Y=v=>(105-98*v/mx).toFixed(1);
+ const ln=i=>hs.map((p,k)=>(k?"L":"M")+X(p[0])+" "+Y(p[i])).join("");
+ box.innerHTML=`<svg viewBox="0 0 600 110" preserveAspectRatio="none" role="img" aria-label="Network bandwidth over time"><line x1="0" x2="600" y1="105" y2="105" stroke="var(--line)"/><path d="${ln(1)}L600 105L0 105Z" fill="var(--blue)" opacity=".16"/><path d="${ln(1)}" fill="none" stroke="var(--blue)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="${ln(2)}" fill="none" stroke="var(--on)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+ const last=hs[hs.length-1];$("#bwt").textContent=`last ${Math.max(1,Math.round((t1-t0)/60))} min, scale up to ${rate(mx)}`;
+ $("#bwl").innerHTML=`<span style="color:var(--blue)">● download</span> ${rate(last[1])} (peak ${rate(Math.max(...hs.map(p=>p[1])))}) &nbsp; <span style="color:var(--on)">● upload</span> ${rate(last[2])} (peak ${rate(Math.max(...hs.map(p=>p[2])))})`}
+function capPrev(){const m=+$("#cm").value||0,d=+$("#cdn").value||0,u=+$("#cup").value||0,n=m>0?Math.min(m,5):3,o=[];
+ for(let i=1;i<=n;i++)o.push(`${i} device${i>1?"s":""} online: ${d?(d/i).toFixed(1)+" Mbps down":"unlimited down"}, ${u?(u/i).toFixed(1)+" Mbps up":"unlimited up"} each`);
+ $("#cpv").innerHTML=(m>0?`Device number ${m+1} and beyond are kept out.<br>`:"No device limit.<br>")+o.join("<br>")}
+document.addEventListener("input",e=>{if(["cm","cdn","cup"].includes(e.target.id))capPrev()});
+function render(){
+ syncSeg();chart();$('#chk').style.display=state.engine?'':'none';
+ {const c=state.cap||{},sp=$("#seats"),n=state.share_n||1;if(c.max>0||c.down||c.up){sp.style.display="";
+  sp.textContent=(c.max>0?`Seats ${state.seats}/${c.max}`:`${n} sharing`)+(c.down||c.up?" · "+[c.down?rate(c.down*1e6/n)+" ↓":"",c.up?rate(c.up*1e6/n)+" ↑":""].filter(Boolean).join(" ")+" each":"")}else sp.style.display="none"}
+ const d=state.devices,on=d.filter(x=>x.online).length,live=state.mode!="none"||d.some(x=>x.down_bps!=null),unreg=d.filter(x=>!x.registered&&!exempt(x)).length;
+ const sum=k=>d.reduce((a,x)=>a+(x[k]||0),0),maxd=Math.max(1,...d.map(x=>x.down_bps||0));
+ $("#meta").textContent=`${on} online, ${d.length} known on ${state.subnet||"…"}. `+(state.scanning?"Scanning…":state.last_scan?"Last scan "+ago(state.last_scan):"");
+ const m=state.mode,where=m=="router"?"router":"this machine";
+ $("#mode").textContent=m=="none"?"Blocking unavailable (click for why)":m=="windivert"?(state.enforced?"Windows engine running":"Windows engine NOT running"):state.enforced?`Live blocking: verified on ${where}`:`Blocking NOT verified on ${where}`;
+ $("#mode").className="pill "+(m!="none"&&state.enforced?"ok":"warn");$("#mode").title=m=="none"?(state.why||""):"Click to see which firewall features work";
+ $("#strict").textContent="Registration required: "+(state.strict?"ON":"OFF");$("#strict").className=state.strict?"on":"";
+ $("#t1").textContent=on;$("#t2").textContent=live?rate(sum("down_bps")):"gateway only";$("#t3").textContent=live?rate(sum("up_bps")):"gateway only";$("#t4").textContent=unreg;
+ const sf=$("#segf").value,list=d.filter(x=>(!sf||(x.segment||"Trusted")==sf)&&(filter=="all"||(filter=="online"?x.online:filter=="blocked"?x.blocked||x.held||x.full:!x.registered&&!exempt(x))));
+ $("#rows").innerHTML=list.length?list.map(x=>{const lim=x.limit_eff||x.limit||{};
+ return `<tr class="${x.blocked||x.held||x.over||x.full?"blocked":""}">
+ <td><span class="dot ${x.online?"on":""}"></span>${x.blocked?"Blocked":x.held?"Held":x.over?"Cut off":x.full?"Full":x.online?"Online":"Offline"}</td>
+ <td><span class="name" data-r="${x.mac}" title="Click to rename">${esc(x.name||x.host||"Unnamed device")}</span>
+  ${x.ip==state.you?' <span class="pill ok">you</span>':""}${x.self?' <span class="pill">this computer</span>':x.system?' <span class="pill">gateway</span>':x.registered?` <span class="pill ok">registered${x.owner?" · "+esc(x.owner):""}</span>`:` <span class="pill ${state.strict?"warn":""}">unregistered</span>`}
+  ${exempt(x)?"":segPills(x)}
+  ${x.apps&&x.apps.length?` <span class="pill warn">${x.only?"only ":""}${esc(x.apps.join(", "))} ${x.only?"allowed":"blocked"}</span>`:""}
+  <div class="mac">${x.mac} · ${esc(x.vendor)}</div></td>
+ <td>${esc(x.ip)}</td>
+ <td class="tr">${live&&x.down_bps!=null?`↓ ${rate(x.down_bps)} &nbsp;↑ ${rate(x.up_bps)}<i style="width:${Math.max(2,100*(x.down_bps||0)/maxd)}%"></i>`:"–"}
+  <small>${live?`${size(x.rx||0)} down · ${size(x.tx||0)} up`:""}${x.quota?`<br>today ${size((x.day_rx||0)+(x.day_tx||0))} of ${x.quota} GB`:""}${x.dropped?`<br>stopped ${x.dropped} packets so far`:""}${x.hits&&x.hits.length?`<br>blocked: ${x.hits.map(h=>esc(h[0])+" ×"+h[1]).join(", ")}`:""}${lim.down||lim.up?` <span class="pill lim">limit ↓${lim.down||"∞"} ↑${lim.up||"∞"} Mbps</span>`:""}</small></td>
+ <td>${when(x.first_seen)}</td><td>${ago(x.last_seen)}</td>
+ <td><div class="acts">${exempt(x)?"":`<button data-a="${x.mac}">Manage</button><button data-b="${x.mac}" data-v="${!x.blocked}" class="${x.blocked?"":"blk"}">${x.blocked?"Unblock":"Block"}</button>`}</div></td></tr>`}).join(""):`<tr><td colspan="7" class="empty">No devices here yet.</td></tr>`;
+ $("#ev").innerHTML=state.events.length?state.events.map(e=>`<div class="${e.kind}"><b>${esc(e.text)}</b><small>${when(e.t)}</small></div>`).join(""):'<div class="empty">Nothing yet.</div>';
+}
+async function load(){try{state=await (await fetch("/api/state")).json();render()}catch(e){}}
+function live(){const es=new EventSource('/api/stream');es.onmessage=e=>{state=JSON.parse(e.data);render()}}
+document.addEventListener("click",async e=>{
+ const t=e.target,f=t.dataset.f;if(f){filter=f;document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f==f));render()}
+ if(t.dataset.r){const mac=t.dataset.r,n=prompt("Name this device:",t.textContent);if(n!==null){await post("/api/rename",{mac,name:n});load()}}
+ if(t.dataset.b){const mac=t.dataset.b,v=t.dataset.v==="true";if(v&&!confirm("Block this device from your network?"))return;const r=await post("/api/block",{mac,blocked:v});toast(r.msg||"Done");load()}
+ if(t.dataset.n){const b=baseDom(t.dataset.n),cs=$("#cs"),cur=cs.value.split(/[,\s]+/).filter(Boolean);if(!cur.includes(b)){cur.push(b);cs.value=cur.join(", ")}}
+ if(t.dataset.a){const x=state.devices.find(d=>d.mac==t.dataset.a),l=x.limit||{};dlg.mac=x.mac;$("#dn").textContent=(x.name||x.host||x.ip)+" · "+x.mac;
+  $("#reg").checked=!!x.registered;$("#own").value=x.owner||"";$("#sg").innerHTML=Object.keys(state.segments||{}).map(n=>`<option ${n==(x.segment||"Trusted")?"selected":""}>${esc(n)}</option>`).join("");$("#cf").value=x.filter||"inherit";$("#qg").value=x.quota||0;loadNames(x.mac);$("#vip").checked=!!x.vip;$("#cs").value=(x.sites||[]).join(", ");$("#ld").value=l.down||0;$("#lu").value=l.up||0;
+  document.querySelector(`[name=md][value=${x.only?"allow":"block"}]`).checked=true;
+  $("#dl").innerHTML=state.apps.map(a=>`<label><input type="checkbox" value="${esc(a)}" ${(x.apps||[]).includes(a)?"checked":""}>${esc(a)}</label>`).join("");
+  $("#an").textContent="";$("#dl").onchange=()=>{$("#an").textContent=[...document.querySelectorAll("#dl input:checked")].map(i=>NOTES[i.value]).filter(Boolean).join(" ")};$("#dl").onchange();
+  $("#dm").textContent=state.mode=="none"?"Registration is saved. Speed limits, app rules and blocking need a gateway (sudo) or --router.":"Applies immediately and cuts the device's open connections.";dlg.showModal()}
+ if(t.id=="dc")dlg.close();
+ if(t.id=="ds"){const apps=[...document.querySelectorAll("#dl input:checked")].map(i=>i.value),only=document.querySelector("[name=md]:checked").value=="allow";
+  if(only&&!apps.length){toast("Tick at least one app to allow");return}dlg.close();
+  const r=await post("/api/manage",{mac:dlg.mac,registered:$("#reg").checked,owner:$("#own").value,limit:{down:$("#ld").value,up:$("#lu").value},apps,only,quota:$("#qg").value,vip:$("#vip").checked,segment:$("#sg").value,filter:$("#cf").value,sites:$("#cs").value.split(/[,\s]+/).filter(Boolean)});toast(r.msg);load()}
+ if(t.id=="strict"){let r;if(state.strict)r=await post("/api/policy",{strict:false});else{
+   const reg=confirm("Register every device that is on the network right now, then require registration?\n\nOK = register them first (recommended)\nCancel = more options");
+   if(!reg&&!confirm("Turn it on WITHOUT registering them? Every unregistered device will be blocked, maybe including yours."))return;
+   r=await post("/api/policy",{strict:true,register_known:reg})}toast(r.msg);load()}
+ if(t.id=="chk"){$("#kout").innerHTML="";$("#kdlg").showModal()}
+ if(t.id=="kno")$("#kdlg").close();
+ if(t.id=="kgo")runCheck();
+ if(t.id=="capb"){const c=state.cap||{};$("#cm").value=c.max||0;$("#cdn").value=c.down||0;$("#cup").value=c.up||0;capPrev();$("#cdlg").showModal()}
+ if(t.id=="cno")$("#cdlg").close();
+ if(t.id=="cok"){$("#cdlg").close();const r=await post("/api/cap",{max:$("#cm").value,down:$("#cdn").value,up:$("#cup").value});toast(r.msg);load()}
+ if(t.id=="segb"){$("#srows").innerHTML=Object.entries(state.segments||{}).map(([n,v])=>segRow(n,v,false)).join("");$("#sdlg").showModal()}
+ if(t.id=="sadd")$("#srows").insertAdjacentHTML("beforeend",segRow("",{lan:"none",filter:"off"},true));
+ if(t.classList.contains("sx"))t.closest(".seg").remove();
+ if(t.id=="sc")$("#sdlg").close();
+ if(t.id=="ss"){const segments={};document.querySelectorAll("#srows .seg").forEach(r=>{const n=r.querySelector(".sn").value.trim();if(n)segments[n]={lan:r.querySelector(".sl").value,filter:r.querySelector(".sf").value,down:r.querySelector(".sd").value,up:r.querySelector(".su").value}});
+  $("#sdlg").close();const r=await post("/api/segments",{segments});toast(r.msg);load()}
+ if(t.id=="scan"){await post("/api/scan",{});toast("Scan started");setTimeout(load,3000)}
+});
+$('#segf').onchange=render;$('#mode').style.cursor='pointer';$('#mode').onclick=()=>toast(state.mode=='none'?(state.why||'Blocking is unavailable.'):state.engine?engineMsg(state.engine):'Firewall features: '+Object.entries(state.caps||{}).map(([k,v])=>k+(v?' ✓':' ✗')).join(', '));load();live();setInterval(load,5000);
+</script></body></html>
